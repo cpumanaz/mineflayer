@@ -451,6 +451,41 @@ for (const supportedVersion of mineflayer.testedVersions) {
           done()
         })
       })
+      it('steps at the tick rate the server sets', function (done) {
+        if (!bot.registry.version['>=']('1.20.3')) return this.skip()
+        server.on('playerJoin', async (client) => {
+          client.write('login', bot.test.generateLoginPacket())
+          const chunk = bot.test.buildChunk()
+          chunk.setBlockType(pos, goldId)
+          await client.write('map_chunk', generateChunkPacket(chunk))
+          await client.write('position', {
+            x: 1.5,
+            y: 66,
+            z: 1.5,
+            dx: 0,
+            dy: 0,
+            dz: 0,
+            pitch: 0,
+            yaw: 0,
+            teleportId: 1,
+            flags: bot.supportFeature('positionPacketHasBitflags') ? { x: false, y: false, z: false, yaw: false, pitch: false } : 0
+          })
+          await once(bot, 'physicsTick')
+          assert.strictEqual(bot.msPerTick(), 50)
+          client.write('set_ticking_state', { tick_rate: 100, is_frozen: false })
+          await once(bot, 'tickRate')
+          assert.strictEqual(bot.tickRate, 100)
+          assert.strictEqual(bot.msPerTick(), 10)
+          let ticks = 0
+          const count = () => ticks++
+          bot.on('physicsTick', count)
+          await sleep(500)
+          bot.off('physicsTick', count)
+          // 50 ticks at 100 tps; timers on a loaded CI machine run late, so allow slack below.
+          assert.ok(ticks >= 35 && ticks <= 55, `${ticks} physics ticks in 500 ms at 100 tps`)
+          done()
+        })
+      })
       it('gravity + land on solid block + jump', (done) => {
         let y = 80
         let landed = false
