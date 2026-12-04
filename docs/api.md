@@ -2193,6 +2193,12 @@ When `respawn` option is disabled, you can call this method manually to respawn.
 
 These are lower level methods for the inventory, they can be useful sometimes but prefer the inventory methods presented above if you can.
 
+#### bot.clickWindowConfirmed(slot, mouseButton, mode, [timeoutMs])
+
+Like `bot.clickWindow`, but resolves only once the server has answered the click (a `window_items`, `set_slot` or `set_cursor_item` for the window), or after `timeoutMs` (default 500) - a click that changed nothing gets no answer. Resolves `true` when the server answered.
+
+On 1.17.1+ clicks are not acknowledged, so a stream of `clickWindow` calls can have the server's answer to one click arrive after the next was applied locally, rolling the window model back. Use this when each click is chosen from the result of the one before (laying a crafting grid, moving stacks).
+
 #### bot.clickWindow(slot, mouseButton, mode)
 
 This function returns a `Promise`, with `void` as its argument upon completion.

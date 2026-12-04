@@ -395,6 +395,13 @@ export interface Bot extends TypedEmitter<BotEvents> {
 
   setCommandBlock: (pos: Vec3, command: string, options: CommandBlockOptions) => void
 
+  clickWindowConfirmed: (
+    slot: number,
+    mouseButton: number,
+    mode: number,
+    timeoutMs?: number
+  ) => Promise<boolean>
+
   clickWindow: (
     slot: number,
     mouseButton: number,
