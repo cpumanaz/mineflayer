@@ -108,6 +108,9 @@
       - [bot.game.height](#botgameheight)
       - [bot.abilities](#botabilities)
       - [bot.physicsEnabled](#botphysicsenabled)
+      - [bot.tickRate](#bottickrate)
+      - [bot.tickFrozen](#bottickfrozen)
+      - [bot.serverTickRate](#botservertickrate)
       - [bot.player](#botplayer)
       - [bot.players](#botplayers)
       - [bot.tablist](#bottablist)
@@ -258,6 +261,7 @@
       - ["bossBarUpdated" (bossBar)](#bossbarupdated-bossbar)
       - ["heldItemChanged" (heldItem)](#helditemchanged-helditem)
       - ["physicsTick" ()](#physicstick-)
+      - ["tickRate" ()](#tickrate-)
       - ["chat:name" (matches)](#chatname-matches)
       - ["particle"](#particle)
     - [Functions](#functions)
@@ -338,6 +342,7 @@
       - [bot.setCommandBlock(pos, command, [options])](#botsetcommandblockpos-command-options)
       - [bot.supportFeature(name)](#botsupportfeaturename)
       - [bot.waitForTicks(ticks)](#botwaitforticksticks)
+      - [bot.msPerTick()](#botmspertick)
       - [bot.respawn()](#botrespawn)
     - [Lower level inventory methods](#lower-level-inventory-methods)
       - [bot.clickWindow(slot, mouseButton, mode)](#botclickwindowslot-mousebutton-mode)
@@ -928,6 +933,23 @@ What the server last allowed the player in the abilities packet.
 #### bot.physicsEnabled
 
 Enable physics, default true.
+
+#### bot.tickRate
+
+The server's target ticks per second, set with `/tick rate` (1.20.3+). Defaults to 20.
+Physics steps run at this rate (or at `bot.serverTickRate`, if the server falls short of it), each
+still simulating one game tick, and the waits measured in game time (eating, `bot.waitForTicks`) follow it.
+
+#### bot.tickFrozen
+
+Whether the server's game is frozen with `/tick freeze` (1.20.3+). Players are not frozen, so physics keeps running;
+the world's clocks (`bot.time`) stand still.
+
+#### bot.serverTickRate
+
+The ticks per second the server really runs at, measured from the world age in its time updates, while
+`bot.tickRate` is above 20; `null` otherwise or until measured. The bot never steps faster than this
+(nor slower than 20 ticks per second).
 
 #### bot.player
 
@@ -1615,6 +1637,10 @@ Fires when the held item is changed.
 
 Fires every tick if bot.physicsEnabled is set to true.
 
+#### "tickRate" ()
+
+Fires when the server changes `bot.tickRate` or `bot.tickFrozen`.
+
 #### "chat:name" (matches)
 
 Fires when the all of a chat pattern's regexs have matches
@@ -1977,7 +2003,8 @@ If you call bot.dig twice before the first dig is finished, you will get a fatal
 
 #### bot.digTime(block)
 
-Tells you how long it will take to dig the block, in milliseconds.
+Tells you how long it will take to dig the block, in milliseconds. It follows `bot.tickRate` below 20 ticks per second,
+but not above: like the vanilla client, it never digs faster than at 20 ticks per second.
 
 #### bot.acceptResourcePack()
 
@@ -2184,6 +2211,11 @@ The list of available features can be found inside the [features.json](https://g
 #### bot.waitForTicks(ticks)
 
 This is a promise-based function that waits for a given number of in-game ticks to pass before continuing. This is useful for quick timers that need to function with specific timing, regardless of the given physics tick speed of the bot. This is similar to the standard Javascript setTimeout function, but runs on the physics timer of the bot specifically.
+
+#### bot.msPerTick()
+
+Milliseconds per game tick at the rate the server runs: `1000 / bot.tickRate`, or slower while the server
+falls short of it (see `bot.serverTickRate`). 50 at 20 ticks per second.
 
 #### bot.respawn()
 

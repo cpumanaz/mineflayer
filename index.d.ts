@@ -149,6 +149,7 @@ export interface BotEvents {
   wake: () => Promise<void> | void
   experience: () => Promise<void> | void
   physicsTick: () => Promise<void> | void
+  tickRate: () => Promise<void> | void
   physicTick: () => Promise<void> | void
   scoreboardCreated: (scoreboard: ScoreBoard) => Promise<void> | void
   scoreboardDeleted: (scoreboard: ScoreBoard) => Promise<void> | void
@@ -199,6 +200,9 @@ export interface Bot extends TypedEmitter<BotEvents> {
   oxygenLevel: number
   physics: PhysicsOptions
   physicsEnabled: boolean
+  tickRate: number
+  tickFrozen: boolean
+  serverTickRate: number | null
   abilities: Abilities
   time: Time
   quickBarSlot: number
@@ -440,6 +444,8 @@ export interface Bot extends TypedEmitter<BotEvents> {
   nearestEntity: (filter?: (entity: Entity) => boolean) => Entity | null
 
   waitForTicks: (ticks: number) => Promise<void>
+
+  msPerTick: () => number
 
   addChatPattern: (name: string, pattern: RegExp, options?: chatPatternOptions) => number
 
