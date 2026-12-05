@@ -18,6 +18,7 @@ export function createBot (options: BotOptions): Bot
 export interface BotOptions extends ClientOptions {
   logErrors?: boolean
   hideErrors?: boolean
+  clientLighting?: boolean
   loadInternalPlugins?: boolean
   plugins?: PluginOptions
   chat?: ChatLevel
