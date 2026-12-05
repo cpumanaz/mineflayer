@@ -486,6 +486,29 @@ for (const supportedVersion of mineflayer.testedVersions) {
           done()
         })
       })
+      it('never steps faster than the server really runs', function (done) {
+        if (!bot.registry.version['>=']('1.20.3')) return this.skip()
+        server.on('playerJoin', async (client) => {
+          client.write('login', bot.test.generateLoginPacket())
+          client.write('set_ticking_state', { tick_rate: 1000, is_frozen: false })
+          await once(bot, 'tickRate')
+          assert.strictEqual(bot.msPerTick(), 1)
+          // the world age advances at 200 ticks a second, not the 1000 announced
+          bot.time.age = 0
+          for (let i = 0; i < 8; i++) {
+            bot.emit('time')
+            await sleep(100)
+            bot.time.age += 20
+          }
+          assert.ok(bot.serverTickRate > 150 && bot.serverTickRate < 250, `measured ${bot.serverTickRate} tps`)
+          assert.ok(bot.msPerTick() > 4 && bot.msPerTick() < 6.7, `${bot.msPerTick()} ms per tick`)
+          client.write('set_ticking_state', { tick_rate: 20, is_frozen: false })
+          await once(bot, 'tickRate')
+          assert.strictEqual(bot.serverTickRate, null)
+          assert.strictEqual(bot.msPerTick(), 50)
+          done()
+        })
+      })
       it('gravity + land on solid block + jump', (done) => {
         let y = 80
         let landed = false

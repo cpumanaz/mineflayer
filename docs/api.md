@@ -110,6 +110,7 @@
       - [bot.physicsEnabled](#botphysicsenabled)
       - [bot.tickRate](#bottickrate)
       - [bot.tickFrozen](#bottickfrozen)
+      - [bot.serverTickRate](#botservertickrate)
       - [bot.player](#botplayer)
       - [bot.players](#botplayers)
       - [bot.tablist](#bottablist)
@@ -936,13 +937,19 @@ Enable physics, default true.
 #### bot.tickRate
 
 The server's target ticks per second, set with `/tick rate` (1.20.3+). Defaults to 20.
-Physics steps run at this rate, each still simulating one game tick, and the waits measured in
-game time (eating, `bot.waitForTicks`) follow it.
+Physics steps run at this rate (or at `bot.serverTickRate`, if the server falls short of it), each
+still simulating one game tick, and the waits measured in game time (eating, `bot.waitForTicks`) follow it.
 
 #### bot.tickFrozen
 
 Whether the server's game is frozen with `/tick freeze` (1.20.3+). Players are not frozen, so physics keeps running;
 the world's clocks (`bot.time`) stand still.
+
+#### bot.serverTickRate
+
+The ticks per second the server really runs at, measured from the world age in its time updates, while
+`bot.tickRate` is above 20; `null` otherwise or until measured. The bot never steps faster than this
+(nor slower than 20 ticks per second).
 
 #### bot.player
 
@@ -2207,7 +2214,8 @@ This is a promise-based function that waits for a given number of in-game ticks 
 
 #### bot.msPerTick()
 
-Milliseconds per game tick at the server's tick rate: `1000 / bot.tickRate`, 50 at 20 ticks per second.
+Milliseconds per game tick at the rate the server runs: `1000 / bot.tickRate`, or slower while the server
+falls short of it (see `bot.serverTickRate`). 50 at 20 ticks per second.
 
 #### bot.respawn()
 

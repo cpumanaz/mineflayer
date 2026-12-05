@@ -202,6 +202,7 @@ export interface Bot extends TypedEmitter<BotEvents> {
   physicsEnabled: boolean
   tickRate: number
   tickFrozen: boolean
+  serverTickRate: number | null
   abilities: Abilities
   time: Time
   quickBarSlot: number
