@@ -2108,7 +2108,8 @@ Play an arm swing animation.
  * `showHand` is a boolean whether to add the hand to the packet, Default: `true`
 
 From 26.3 the client can only swing its main hand (the punch packet, which also resets the attack cooldown);
-`left` does nothing, as the server swings the off hand itself when it is used.
+`left` does nothing, as the server swings the off hand itself when it is used. Placing and activating blocks
+do not swing from 26.3 either: the server swings the hand when the use succeeds.
 
 #### bot.mount(entity)
 
